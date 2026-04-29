@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <rect x="8" y="10" width="48" height="44" rx="14" stroke="currentColor" stroke-width="4"></rect>
+            <path d="M20 33l8 8 16-18" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <div>
+          <p class="eyebrow">Python + Flask sample</p>
+          <h1>TaskFlow</h1>
+        </div>
+      </div>
+      <p class="subtle">A polished starter project for your first GitHub push.</p>
+    </header>
+
+    <main class="grid">
+      <section class="panel hero-panel">
+        <div class="hero-copy">
+          <span class="pill">Starter repo</span>
+          <h2>Build, test, commit, and push a real project.</h2>
+          <p>This sample gives you a Python backend, a clean interface, and enough structure to feel like a real repository.</p>
+        </div>
+        <div class="stats">
+          <article class="stat-card">
+            <span>Total</span>
+            <strong>{{ total }}</strong>
+          </article>
+          <article class="stat-card">
+            <span>Done</span>
+            <strong>{{ done }}</strong>
+          </article>
+          <article class="stat-card">
+            <span>Pending</span>
+            <strong>{{ pending }}</strong>
+          </article>
+        </div>
+        <div class="progress-card">
+          <div class="progress-copy">
+            <span>Progress</span>
+            <strong>{{ progress }}%</strong>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-bar" style="width: {{ progress }}%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel form-panel">
+        <div class="section-heading">
+          <p class="eyebrow">Add item</p>
+          <h3>Create a new task</h3>
+        </div>
+        <form action="{{ url_for('add_task') }}" method="post" class="task-form">
+          <label>
+            <span>Task title</span>
+            <input type="text" name="title" placeholder="Prepare README for GitHub repo" required>
+          </label>
+          <label>
+            <span>Category</span>
+            <input type="text" name="category" placeholder="Docs, Study, Code">
+          </label>
+          <button type="submit" class="primary-btn">Add task</button>
+        </form>
+      </section>
+
+      <section class="panel list-panel">
+        <div class="section-heading row-heading">
+          <div>
+            <p class="eyebrow">Task board</p>
+            <h3>Your items</h3>
+          </div>
+          <span class="count-chip">{{ total }} task{% if total != 1 %}s{% endif %}</span>
+        </div>
+
+        {% if tasks %}
+          <div class="task-list">
+            {% for task in tasks %}
+              <article class="task-item {% if task.done %}is-done{% endif %}">
+                <div class="task-main">
+                  <div class="task-title-row">
+                    <h4>{{ task.title }}</h4>
+                    <span class="category-chip">{{ task.category }}</span>
+                  </div>
+                  <p>{% if task.done %}Completed and ready for your next commit.{% else %}Still in progress. Ship it when you're ready.{% endif %}</p>
+                </div>
+                <div class="task-actions">
+                  <form action="{{ url_for('toggle_task', task_id=loop.index0) }}" method="post">
+                    <button type="submit" class="secondary-btn">{% if task.done %}Undo{% else %}Done{% endif %}</button>
+                  </form>
+                  <form action="{{ url_for('delete_task', task_id=loop.index0) }}" method="post">
+                    <button type="submit" class="ghost-btn">Delete</button>
+                  </form>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none">
+                <rect x="10" y="12" width="44" height="40" rx="12" stroke="currentColor" stroke-width="3"></rect>
+                <path d="M20 32h24M20 24h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+              </svg>
+            </div>
+            <h4>No tasks yet</h4>
+            <p>Add your first task, then commit the change and push it to GitHub.</p>
+          </div>
+        {% endif %}
+      </section>
+    </main>
+  </div>
+</body>
+</html>
